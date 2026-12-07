@@ -191,6 +191,7 @@ const VIAGEM = {
       tipo: "voo",
       trecho: { pt: "Volta · 2º trecho (conexão)", en: "Return · leg 2 (connection)" },
       voo: "LA4512", companhia: "LATAM",
+      bagagem: { pt: "1 mala despachada de 23 kg + 1 mala de mão de 12 kg + 1 mochila por pessoa", en: "1 checked bag (23 kg) + 1 carry-on (12 kg) + 1 backpack per person" },
       sai:   { data: "2027-01-06", hora: "11:15", cidade: "São Paulo", sigla: "GRU" },
       chega: { data: "2027-01-06", hora: "12:20", cidade: "Curitiba", sigla: "CWB" },
       obs: "",
