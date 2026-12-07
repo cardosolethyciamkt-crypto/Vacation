@@ -182,6 +182,7 @@ const VIAGEM = {
       tipo: "voo",
       trecho: { pt: "Volta · 1º trecho", en: "Return · leg 1" },
       voo: "LA8191", companhia: "LATAM",
+      bagagem: { pt: "1 mala despachada de 23 kg + 1 mala de mão de 12 kg + 1 mochila por pessoa", en: "1 checked bag (23 kg) + 1 carry-on (12 kg) + 1 backpack per person" },
       sai:   { data: "2027-01-05", hora: "19:10", cidade: "Miami", sigla: "MIA" },
       chega: { data: "2027-01-06", hora: "05:40", cidade: "São Paulo", sigla: "GRU" },
       obs: { pt: "Voo noturno. Espera de cerca de 5h30 em Guarulhos.", en: "Overnight flight. About a 5h30 layover in Guarulhos." },
