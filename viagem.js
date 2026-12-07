@@ -135,12 +135,13 @@ const VIAGEM = {
   ],
 
   // ---------------- Trajetos (voos e viagens de carro) ----------------
-  // tipo: "voo" ou "carro"
+  // tipo: "voo" ou "carro" · bagagem: o que cada pessoa pode levar naquele voo
   trajetos: [
     {
       tipo: "voo",
       trecho: { pt: "Ida · 1º trecho", en: "Outbound · leg 1" },
       voo: "LA4569", companhia: "LATAM",
+      bagagem: { pt: "Sem bagagem despachada · 1 mala de mão de 12 kg + 1 mochila por pessoa", en: "No checked bags · 1 carry-on (12 kg) + 1 backpack per person" },
       sai:   { data: "2026-12-18", hora: "20:35", cidade: "Curitiba", sigla: "CWB" },
       chega: { data: "2026-12-18", hora: "21:50", cidade: "São Paulo", sigla: "GRU" },
       obs: { pt: "Conexão de 1h15 em Guarulhos: siga direto para o embarque internacional.", en: "1h15 connection in Guarulhos: head straight to international departures." },
@@ -149,6 +150,7 @@ const VIAGEM = {
       tipo: "voo",
       trecho: { pt: "Ida · 2º trecho (conexão)", en: "Outbound · leg 2 (connection)" },
       voo: "LA8180", companhia: "LATAM",
+      bagagem: { pt: "Sem bagagem despachada · 1 mala de mão de 12 kg + 1 mochila por pessoa", en: "No checked bags · 1 carry-on (12 kg) + 1 backpack per person" },
       sai:   { data: "2026-12-18", hora: "23:05", cidade: "São Paulo", sigla: "GRU" },
       chega: { data: "2026-12-19", hora: "06:55", cidade: { pt: "Nova York", en: "New York" }, sigla: "JFK" },
       obs: { pt: "Voo noturno: chegamos na manhã seguinte.", en: "Overnight flight: we land the next morning." },
@@ -157,6 +159,7 @@ const VIAGEM = {
       tipo: "voo",
       trecho: { pt: "Nova York → Miami", en: "New York → Miami" },
       voo: "DL2003", companhia: "Delta",
+      bagagem: { pt: "1 mala despachada de 23 kg + 1 mala de mão de 12 kg + 1 mochila por pessoa", en: "1 checked bag (23 kg) + 1 carry-on (12 kg) + 1 backpack per person" },
       sai:   { data: "2026-12-22", hora: "13:22", cidade: { pt: "Nova York", en: "New York" }, sigla: "JFK" },
       chega: { data: "2026-12-22", hora: "16:38", cidade: "Miami", sigla: "MIA" },
       obs: "",
@@ -239,7 +242,7 @@ const VIAGEM = {
         {
           hora: "20:35", nome: { pt: "Voo LA4569 Curitiba → São Paulo", en: "Flight LA4569 Curitiba → São Paulo" },
           local: "Aeroporto Afonso Pena (CWB)",
-          obs: { pt: "Chegar com 2 a 3 horas de antecedência · passaporte já no embarque", en: "Arrive 2–3 hours early · have passports at check-in" },
+          obs: { pt: "Chegar com 2 a 3 horas de antecedência · só bagagem de mão: 1 mala de 12 kg + 1 mochila", en: "Arrive 2–3 hours early · carry-on only: 1 bag (12 kg) + 1 backpack" },
         },
         { hora: "21:50", nome: { pt: "Chegada em Guarulhos (conexão)", en: "Arrival in Guarulhos (connection)" }, local: "Aeroporto de Guarulhos (GRU)", obs: { pt: "Conexão curta: ir direto ao embarque internacional", en: "Short connection: go straight to international departures" } },
         { hora: "23:05", nome: { pt: "Voo LA8180 São Paulo → Nova York", en: "Flight LA8180 São Paulo → New York" }, local: "Aeroporto de Guarulhos (GRU)" },
@@ -285,7 +288,8 @@ const VIAGEM = {
       titulo: { pt: "Nova York → Miami", en: "New York → Miami" },
       atividades: [
         { hora: "", nome: { pt: "Check-out do hotel", en: "Hotel check-out" }, local: "Hotel Edison Times Square" },
-        { hora: "13:22", nome: { pt: "Voo DL2003 Nova York → Miami", en: "Flight DL2003 New York → Miami" }, local: "JFK Airport", obs: { pt: "Voo nacional: chegar ao JFK por volta das 11h", en: "Domestic flight: be at JFK around 11 am" } },
+        { hora: "09:30", nome: { pt: "Transfer do hotel para o JFK", en: "Transfer from the hotel to JFK" }, local: "Hotel Edison Times Square", obs: { pt: "Horário combinado com o transfer · estar no saguão com as malas", en: "Time agreed with the transfer · be in the lobby with the bags" } },
+        { hora: "13:22", nome: { pt: "Voo DL2003 Nova York → Miami", en: "Flight DL2003 New York → Miami" }, local: "JFK Airport", obs: { pt: "Neste voo cada um despacha 1 mala de 23 kg", en: "On this flight everyone checks 1 bag (23 kg)" } },
         { hora: "16:38", nome: { pt: "Chegada em Miami", en: "Arrival in Miami" }, local: "Miami International Airport (MIA)" },
         { hora: "", nome: { pt: "Check-in no hotel", en: "Hotel check-in" }, local: "Comfort Inn & Suites Downtown Brickell, 100 SE 4th St, Miami" },
       ],
@@ -432,6 +436,7 @@ const VIAGEM = {
         { pt: "Passaporte válido", en: "Valid passport" },
         { pt: "Visto americano válido", en: "Valid US visa" },
         { pt: "Cartões de embarque / localizador", en: "Boarding passes / booking code" },
+        { pt: "Ida sem mala despachada: mala de mão até 12 kg + 1 mochila", en: "Outbound with no checked bag: carry-on up to 12 kg + 1 backpack" },
         { pt: "Seguro viagem (apólice impressa ou no celular)", en: "Travel insurance (printed or on your phone)" },
         { pt: "Cartão internacional e alguns dólares", en: "International card and some US dollars" },
         { pt: "Endereço dos hotéis anotado (pede na imigração)", en: "Hotel addresses written down (asked at immigration)" },

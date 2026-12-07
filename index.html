@@ -305,6 +305,8 @@
   .pass .dir { text-align: right; }
   .pass .horas { display: flex; justify-content: space-between; gap: 10px; font: 500 .85rem/1.3 var(--f-mono); }
   .pass .horas b { display: block; font-size: 1.1rem; font-weight: 700; }
+  .pass .bagagem { display: flex; gap: 10px; align-items: baseline; font-size: .88rem; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft); }
+  .pass .bagagem .eyebrow { flex: none; color: var(--gold); }
   .pass .nota { font-size: .88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
   .pass .stub .voo { font: 700 1.05rem/1.2 var(--f-mono); }
   .pass .stub .cia { font-size: .78rem; color: var(--muted); }
@@ -541,8 +543,8 @@
 
 <footer class="wrap"><p data-i18n="rodape"></p><p class="dica-app" data-i18n="dicaApp"></p><div class="creditos" id="creditos"></div></footer>
 
-<script src="viagem.js?v=202612071347"></script>
-<script src="memorias.js?v=202612071347"></script>
+<script src="viagem.js?v=202612071353"></script>
+<script src="memorias.js?v=202612071353"></script>
 <script>
   const V = VIAGEM;
   const $ = (id) => document.getElementById(id);
@@ -570,7 +572,7 @@
       eChecklist: "Antes de fechar a mala", tChecklist: "Checklist",
       eContatos: "Para guardar", tContatos: "Contatos importantes",
       horaLocal: "Horários no fuso local de cada cidade.",
-      deCarro: "De carro", carro: "Estrada", voo: "Voo", vooAConfirmar: "A confirmar", aConfirmar: "a confirmar",
+      deCarro: "De carro", bagagem: "Bagagem", carro: "Estrada", voo: "Voo", vooAConfirmar: "A confirmar", aConfirmar: "a confirmar",
       checkin: "Check-in", checkout: "Check-out", estadia: "Estadia", reserva: "Reserva",
       noite: "noite", noites: "noites", enderecoAConfirmar: "Endereço a confirmar",
       abrirMapa: "Abrir no mapa", hoje: "Hoje",
@@ -601,7 +603,7 @@
       eChecklist: "Before you zip the bag", tChecklist: "Checklist",
       eContatos: "Keep these handy", tContatos: "Important contacts",
       horaLocal: "All times are local to each city.",
-      deCarro: "By car", carro: "Road", voo: "Flight", vooAConfirmar: "TBD", aConfirmar: "TBD",
+      deCarro: "By car", bagagem: "Baggage", carro: "Road", voo: "Flight", vooAConfirmar: "TBD", aConfirmar: "TBD",
       checkin: "Check-in", checkout: "Check-out", estadia: "Stay", reserva: "Booking",
       noite: "night", noites: "nights", enderecoAConfirmar: "Address TBD",
       abrirMapa: "Open in Maps", hoje: "Today",
@@ -860,6 +862,7 @@
             <div class="dir"><div class="cod">${esc(v.chega.sigla)}</div><div class="cidade">${esc(tx(v.chega.cidade))}</div></div>
           </div>
           ${carro ? "" : `<div class="horas">${hora(v.sai)}${hora(v.chega, true)}</div>`}
+          ${tx(v.bagagem) ? `<div class="bagagem"><span class="eyebrow">${L().bagagem}</span><span>${esc(tx(v.bagagem))}</span></div>` : ""}
           ${tx(v.obs) ? `<div class="nota">${esc(tx(v.obs))}</div>` : ""}
         </div>
         <div class="stub">
