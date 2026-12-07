@@ -27,9 +27,9 @@ const VIAGEM = {
 
   // Momento exato da partida (é para cá que o contador conta).
   // O "-03:00" no final é o fuso de Curitiba — não apague.
-  partida: "2026-12-18T17:20:00-03:00",
+  partida: "2026-12-18T20:35:00-03:00",
   // Chegada de volta em Curitiba
-  retorno: "2027-01-06T10:45",
+  retorno: "2027-01-06T12:20",
 
   // ---------------- Destinos (etapas da viagem) ----------------
   destinos: [
@@ -140,25 +140,25 @@ const VIAGEM = {
     {
       tipo: "voo",
       trecho: { pt: "Ida · 1º trecho", en: "Outbound · leg 1" },
-      voo: "LA782", companhia: "LATAM",
-      sai:   { data: "2026-12-18", hora: "17:20", cidade: "Curitiba", sigla: "CWB" },
-      chega: { data: "2026-12-18", hora: "21:00", cidade: { pt: "Santiago do Chile", en: "Santiago, Chile" }, sigla: "SCL" },
-      obs: "",
+      voo: "LA4569", companhia: "LATAM",
+      sai:   { data: "2026-12-18", hora: "20:35", cidade: "Curitiba", sigla: "CWB" },
+      chega: { data: "2026-12-18", hora: "21:50", cidade: "São Paulo", sigla: "GRU" },
+      obs: { pt: "Conexão de 1h15 em Guarulhos: siga direto para o embarque internacional.", en: "1h15 connection in Guarulhos: head straight to international departures." },
     },
     {
       tipo: "voo",
       trecho: { pt: "Ida · 2º trecho (conexão)", en: "Outbound · leg 2 (connection)" },
-      voo: "LA532", companhia: "LATAM",
-      sai:   { data: "2026-12-18", hora: "23:50", cidade: { pt: "Santiago do Chile", en: "Santiago, Chile" }, sigla: "SCL" },
-      chega: { data: "2026-12-19", hora: "08:25", cidade: { pt: "Nova York", en: "New York" }, sigla: "JFK" },
+      voo: "LA8180", companhia: "LATAM",
+      sai:   { data: "2026-12-18", hora: "23:05", cidade: "São Paulo", sigla: "GRU" },
+      chega: { data: "2026-12-19", hora: "06:55", cidade: { pt: "Nova York", en: "New York" }, sigla: "JFK" },
       obs: { pt: "Voo noturno: chegamos na manhã seguinte.", en: "Overnight flight: we land the next morning." },
     },
     {
       tipo: "voo",
       trecho: { pt: "Nova York → Miami", en: "New York → Miami" },
-      voo: "DL2500", companhia: "Delta",
-      sai:   { data: "2026-12-22", hora: "15:32", cidade: { pt: "Nova York", en: "New York" }, sigla: "JFK" },
-      chega: { data: "2026-12-22", hora: "18:54", cidade: "Miami", sigla: "MIA" },
+      voo: "DL2003", companhia: "Delta",
+      sai:   { data: "2026-12-22", hora: "13:22", cidade: { pt: "Nova York", en: "New York" }, sigla: "JFK" },
+      chega: { data: "2026-12-22", hora: "16:38", cidade: "Miami", sigla: "MIA" },
       obs: "",
     },
     {
@@ -178,17 +178,17 @@ const VIAGEM = {
     {
       tipo: "voo",
       trecho: { pt: "Volta · 1º trecho", en: "Return · leg 1" },
-      voo: "LA191", companhia: "LATAM",
+      voo: "LA8191", companhia: "LATAM",
       sai:   { data: "2027-01-05", hora: "19:10", cidade: "Miami", sigla: "MIA" },
       chega: { data: "2027-01-06", hora: "05:40", cidade: "São Paulo", sigla: "GRU" },
-      obs: { pt: "Voo noturno. Espera de cerca de 4 horas em Guarulhos.", en: "Overnight flight. About a 4-hour layover in Guarulhos." },
+      obs: { pt: "Voo noturno. Espera de cerca de 5h30 em Guarulhos.", en: "Overnight flight. About a 5h30 layover in Guarulhos." },
     },
     {
       tipo: "voo",
       trecho: { pt: "Volta · 2º trecho (conexão)", en: "Return · leg 2 (connection)" },
-      voo: "LA3288", companhia: "LATAM",
-      sai:   { data: "2027-01-06", hora: "09:45", cidade: "São Paulo", sigla: "GRU" },
-      chega: { data: "2027-01-06", hora: "10:45", cidade: "Curitiba", sigla: "CWB" },
+      voo: "LA4512", companhia: "LATAM",
+      sai:   { data: "2027-01-06", hora: "11:15", cidade: "São Paulo", sigla: "GRU" },
+      chega: { data: "2027-01-06", hora: "12:20", cidade: "Curitiba", sigla: "CWB" },
       obs: "",
     },
   ],
@@ -237,12 +237,12 @@ const VIAGEM = {
       titulo: { pt: "Partida de Curitiba", en: "Departure from Curitiba" },
       atividades: [
         {
-          hora: "17:20", nome: { pt: "Voo LA782 Curitiba → Santiago", en: "Flight LA782 Curitiba → Santiago" },
+          hora: "20:35", nome: { pt: "Voo LA4569 Curitiba → São Paulo", en: "Flight LA4569 Curitiba → São Paulo" },
           local: "Aeroporto Afonso Pena (CWB)",
-          obs: { pt: "Voo internacional: chegar umas 3h antes", en: "International flight: arrive about 3h early" },
+          obs: { pt: "Chegar com 2 a 3 horas de antecedência · passaporte já no embarque", en: "Arrive 2–3 hours early · have passports at check-in" },
         },
-        { hora: "21:00", nome: { pt: "Chegada em Santiago (conexão)", en: "Arrival in Santiago (connection)" }, local: "Aeropuerto de Santiago (SCL)" },
-        { hora: "23:50", nome: { pt: "Voo LA532 Santiago → Nova York", en: "Flight LA532 Santiago → New York" }, local: "Aeropuerto de Santiago (SCL)" },
+        { hora: "21:50", nome: { pt: "Chegada em Guarulhos (conexão)", en: "Arrival in Guarulhos (connection)" }, local: "Aeroporto de Guarulhos (GRU)", obs: { pt: "Conexão curta: ir direto ao embarque internacional", en: "Short connection: go straight to international departures" } },
+        { hora: "23:05", nome: { pt: "Voo LA8180 São Paulo → Nova York", en: "Flight LA8180 São Paulo → New York" }, local: "Aeroporto de Guarulhos (GRU)" },
       ],
     },
     {
@@ -250,7 +250,7 @@ const VIAGEM = {
       titulo: { pt: "Chegada e Midtown", en: "Arrival and Midtown" },
       atividades: [
         {
-          hora: "08:25", nome: { pt: "Chegada no JFK", en: "Landing at JFK" }, local: "JFK Airport",
+          hora: "06:55", nome: { pt: "Chegada no JFK", en: "Landing at JFK" }, local: "JFK Airport",
           obs: { pt: "Imigração americana: passaporte e visto em mãos", en: "US immigration: have passport and visa ready" },
         },
         { hora: "", nome: { pt: "Deixar as malas no hotel", en: "Drop the bags at the hotel" }, local: "Hotel Edison Times Square" },
@@ -285,8 +285,8 @@ const VIAGEM = {
       titulo: { pt: "Nova York → Miami", en: "New York → Miami" },
       atividades: [
         { hora: "", nome: { pt: "Check-out do hotel", en: "Hotel check-out" }, local: "Hotel Edison Times Square" },
-        { hora: "15:32", nome: { pt: "Voo DL2500 Nova York → Miami", en: "Flight DL2500 New York → Miami" }, local: "JFK Airport" },
-        { hora: "18:54", nome: { pt: "Chegada em Miami", en: "Arrival in Miami" }, local: "Miami International Airport (MIA)" },
+        { hora: "13:22", nome: { pt: "Voo DL2003 Nova York → Miami", en: "Flight DL2003 New York → Miami" }, local: "JFK Airport", obs: { pt: "Voo nacional: chegar ao JFK por volta das 11h", en: "Domestic flight: be at JFK around 11 am" } },
+        { hora: "16:38", nome: { pt: "Chegada em Miami", en: "Arrival in Miami" }, local: "Miami International Airport (MIA)" },
         { hora: "", nome: { pt: "Check-in no hotel", en: "Hotel check-in" }, local: "Comfort Inn & Suites Downtown Brickell, 100 SE 4th St, Miami" },
       ],
     },
@@ -406,7 +406,7 @@ const VIAGEM = {
           obs: { pt: "Cerca de 4 horas de estrada até Miami", en: "About a 4-hour drive to Miami" },
         },
         {
-          hora: "19:10", nome: { pt: "Voo LA191 Miami → São Paulo", en: "Flight LA191 Miami → São Paulo" },
+          hora: "19:10", nome: { pt: "Voo LA8191 Miami → São Paulo", en: "Flight LA8191 Miami → São Paulo" },
           local: "Miami International Airport (MIA)",
           obs: { pt: "Voo internacional: chegar umas 3h antes", en: "International flight: arrive about 3h early" },
         },
@@ -417,8 +417,8 @@ const VIAGEM = {
       titulo: { pt: "De volta para casa", en: "Back home" },
       atividades: [
         { hora: "05:40", nome: { pt: "Chegada em Guarulhos", en: "Arrival in Guarulhos" }, local: "Aeroporto de Guarulhos (GRU)" },
-        { hora: "09:45", nome: { pt: "Voo LA3288 São Paulo → Curitiba", en: "Flight LA3288 São Paulo → Curitiba" }, local: "Aeroporto de Guarulhos (GRU)" },
-        { hora: "10:45", nome: { pt: "Chegada em Curitiba", en: "Arrival in Curitiba" }, local: "Aeroporto Afonso Pena (CWB)" },
+        { hora: "11:15", nome: { pt: "Voo LA4512 São Paulo → Curitiba", en: "Flight LA4512 São Paulo → Curitiba" }, local: "Aeroporto de Guarulhos (GRU)" },
+        { hora: "12:20", nome: { pt: "Chegada em Curitiba", en: "Arrival in Curitiba" }, local: "Aeroporto Afonso Pena (CWB)" },
       ],
     },
   ],
