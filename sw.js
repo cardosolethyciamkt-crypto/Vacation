@@ -1,6 +1,6 @@
 /* Faz o site abrir sem internet: guarda as páginas, os dados e as fotos no celular.
    Ao mudar o site, troque a VERSAO abaixo para o celular baixar tudo de novo. */
-const VERSAO = "viagem-v1";
+const VERSAO = "viagem-v2";
 const ARQUIVOS = [
   "./",
   "index.html",
@@ -61,6 +61,8 @@ self.addEventListener("fetch", (e) => {
 
   // Previsão do tempo: sempre da internet (a página guarda a última previsão por conta própria)
   if (url.hostname === "api.open-meteo.com") return;
+  // Sugestões e outros serviços externos: sempre da internet (a página guarda a própria cópia)
+  if (url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
 
   // Página e dados do roteiro: tenta a internet primeiro (para pegar atualizações) e usa a cópia guardada se estiver sem sinal
   const ehDados = url.origin === location.origin && (req.mode === "navigate" || /\.(js|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/"));

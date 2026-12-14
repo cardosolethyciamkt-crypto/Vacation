@@ -46,6 +46,14 @@ No topo do site há o botão **🇧🇷 PT / 🇺🇸 EN**. O site lembra a lín
 - **Previsão do tempo:** aparece nos cartões das cidades e na tela "Hoje" (só no link do GitHub).
 - Para testar a tela "Hoje" antes da viagem, abra o site com `?agora=2027-01-03T14:00` no fim do endereço.
 
+## Sugestões da família (restaurantes e lojas)
+
+- Qualquer pessoa com o link do GitHub pode sugerir um lugar; aparece para todos em segundos.
+- Ficam guardadas num serviço gratuito (restful-api.dev), no endereço que está em `sugestoes.api` no `viagem.js`.
+- Cada celular guarda uma cópia e devolve ao serviço o que sumir. Para apagar uma sugestão de vez, peça ao Claude:
+  ela entra na lista `removidos` e não volta mais.
+- No link do Claude essa seção não funciona (ele não deixa o site acessar outros serviços).
+
 ## Sobre o checklist
 
 Cada pessoa marca os itens no próprio celular. As marcações ficam salvas naquele aparelho.

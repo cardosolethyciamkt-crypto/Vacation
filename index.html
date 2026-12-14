@@ -53,6 +53,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
@@ -354,6 +355,34 @@
   .ativ .carro span { color: var(--muted); font-family: var(--f-body); font-size: .82rem; }
   .ativ .obs { display: inline-block; margin-top: 6px; font-size: .86rem; background: var(--gold-soft); padding: 4px 10px; border-radius: 8px; }
 
+  /* Sugestões da família */
+  .sug-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filtros button {
+    font: 500 .75rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+    padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .filtros button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .sug-form { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 22px; }
+  .sug-form .linha { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+  .sug-form label { display: grid; gap: 6px; }
+  .sug-form input, .sug-form select, .sug-form textarea {
+    font: 500 .95rem/1.3 var(--f-body); color: var(--ink); background: var(--paper);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0;
+  }
+  .sug-form textarea { min-height: 70px; resize: vertical; }
+  .sug-form .acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .sug-msg { font-size: .88rem; color: var(--muted); }
+  .sug-lista { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .sug { display: grid; gap: 8px; align-content: start; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); min-width: 0; }
+  .sug .tipo { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sug .tipo span { font: 600 .68rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); }
+  .sug h3 { font-family: var(--f-display); font-size: 1.45rem; line-height: 1.1; overflow-wrap: anywhere; }
+  .sug p { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .sug .quem { font-size: .8rem; color: var(--muted); }
+  .sug a { font-size: .85rem; }
+  .sug-vazio { color: var(--muted); padding: 22px; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
+
   /* Checklist */
   .check-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: end; margin-bottom: 26px; }
   .campo { display: grid; gap: 8px; max-width: 360px; }
@@ -451,6 +480,7 @@
     <a href="#voos" data-i18n="navTrajetos"></a>
     <a href="#hotel" data-i18n="navHoteis"></a>
     <a href="#roteiro" data-i18n="navRoteiro"></a>
+    <a href="#sugestoes" data-i18n="navSugestoes"></a>
     <a href="#checklist" data-i18n="navChecklist"></a>
     <a href="#contatos" data-i18n="navContatos"></a>
   </div>
@@ -510,6 +540,35 @@
     <div class="dias" id="dias"></div>
   </section>
 
+  <section id="sugestoes">
+    <div class="sec-head">
+      <span class="eyebrow" data-i18n="eSugestoes"></span>
+      <h2 data-i18n="tSugestoes"></h2>
+      <p data-i18n="pSugestoes"></p>
+    </div>
+    <div class="sug-top">
+      <div class="filtros" id="sugFiltros"></div>
+      <button type="button" class="btn" id="sugAbrir" data-i18n="sugAbrir"></button>
+    </div>
+    <form class="sug-form" id="sugForm" hidden>
+      <div class="linha">
+        <label for="sugTipo"><span class="eyebrow" data-i18n="sugTipo"></span>
+          <select id="sugTipo"><option value="restaurante"></option><option value="loja"></option></select></label>
+        <label for="sugCidade"><span class="eyebrow" data-i18n="sugCidade"></span>
+          <select id="sugCidade"><option>Nova York</option><option>Miami</option><option>Orlando</option></select></label>
+      </div>
+      <label for="sugNome"><span class="eyebrow" data-i18n="sugNome"></span><input id="sugNome" maxlength="80" required></label>
+      <label for="sugObs"><span class="eyebrow" data-i18n="sugObs"></span><textarea id="sugObs" maxlength="280"></textarea></label>
+      <label for="sugQuem"><span class="eyebrow" data-i18n="sugQuem"></span><input id="sugQuem" maxlength="40" autocomplete="given-name"></label>
+      <div class="acoes">
+        <button type="submit" class="btn" id="sugEnviar" data-i18n="sugEnviar"></button>
+        <button type="button" class="btn ghost" id="sugCancelar" data-i18n="nao"></button>
+        <span class="sug-msg" id="sugMsg" role="status"></span>
+      </div>
+    </form>
+    <div class="sug-lista" id="sugLista"></div>
+  </section>
+
   <section id="checklist">
     <div class="sec-head">
       <span class="eyebrow" data-i18n="eChecklist"></span>
@@ -543,8 +602,8 @@
 
 <footer class="wrap"><p data-i18n="rodape"></p><p class="dica-app" data-i18n="dicaApp"></p><div class="creditos" id="creditos"></div></footer>
 
-<script src="viagem.js?v=202612071428"></script>
-<script src="memorias.js?v=202612071428"></script>
+<script src="viagem.js?v=202612141738"></script>
+<script src="memorias.js?v=202612141738"></script>
 <script>
   const V = VIAGEM;
   const $ = (id) => document.getElementById(id);
@@ -570,6 +629,14 @@
       eRoteiro: "Dia a dia", tRoteiro: "Roteiro", deCasa: "Carro desde a casa:",
       notaCarro: "Tempos de carro saindo da casa em Kissimmee, sem trânsito. Nos feriados, conte com até o dobro.",
       eChecklist: "Antes de fechar a mala", tChecklist: "Checklist",
+      navSugestoes: "Sugestões", eSugestoes: "Dicas da família", tSugestoes: "Restaurantes e lojas",
+      pSugestoes: "Qualquer pessoa pode sugerir um lugar. A sugestão aparece aqui para todo mundo.",
+      sugAbrir: "Sugerir um lugar", sugTipo: "Tipo", sugCidade: "Cidade", sugNome: "Nome do lugar", sugObs: "Por que vale a pena? (opcional)",
+      sugQuem: "Seu nome (opcional)", sugEnviar: "Enviar sugestão", restaurante: "Restaurante", loja: "Loja", todos: "Todos",
+      sugEnviando: "Enviando...", sugOk: "Sugestão enviada. Obrigado!", sugErro: "Não deu para enviar agora. Confira a internet e tente de novo.",
+      sugVazio: "Ainda não há sugestões aqui. Seja o primeiro!", sugPor: "Sugerido por", sugMapa: "Ver no mapa ↗",
+      sugSoGithub: "As sugestões funcionam no link do site no GitHub: tinyurl.com/familyvacation-eua",
+      sugCarregando: "Carregando sugestões...",
       eContatos: "Para guardar", tContatos: "Contatos importantes",
       horaLocal: "Horários no fuso local de cada cidade.",
       deCarro: "De carro", bagagem: "Bagagem", carro: "Estrada", voo: "Voo", vooAConfirmar: "A confirmar", aConfirmar: "a confirmar",
@@ -601,6 +668,14 @@
       eRoteiro: "Day by day", tRoteiro: "Itinerary", deCasa: "Drive from the house:",
       notaCarro: "Drive times from the Kissimmee house, without traffic. Around the holidays, allow up to twice as long.",
       eChecklist: "Before you zip the bag", tChecklist: "Checklist",
+      navSugestoes: "Tips", eSugestoes: "Family tips", tSugestoes: "Restaurants & shops",
+      pSugestoes: "Anyone can suggest a place. It shows up here for everyone.",
+      sugAbrir: "Suggest a place", sugTipo: "Type", sugCidade: "City", sugNome: "Place name", sugObs: "Why is it worth it? (optional)",
+      sugQuem: "Your name (optional)", sugEnviar: "Send suggestion", restaurante: "Restaurant", loja: "Shop", todos: "All",
+      sugEnviando: "Sending...", sugOk: "Suggestion sent. Thanks!", sugErro: "Couldn't send right now. Check your connection and try again.",
+      sugVazio: "No suggestions here yet. Be the first!", sugPor: "Suggested by", sugMapa: "Open in Maps ↗",
+      sugSoGithub: "Suggestions work on the site's GitHub link: tinyurl.com/familyvacation-eua",
+      sugCarregando: "Loading suggestions...",
       eContatos: "Keep these handy", tContatos: "Important contacts",
       horaLocal: "All times are local to each city.",
       deCarro: "By car", bagagem: "Baggage", carro: "Road", voo: "Flight", vooAConfirmar: "TBD", aConfirmar: "TBD",
@@ -924,6 +999,7 @@
 
     renderChecklist();
     renderLimpar(false);
+    renderSug();
     renderMemorias();
 
     // Créditos das fotos (exigidos pelas licenças Creative Commons)
@@ -935,6 +1011,104 @@
     $("listaContatos").innerHTML = V.contatos.map((c) =>
       `<div class="contato"><span>${esc(tx(c.nome))}</span><a href="${tel(c.telefone)}">${esc(c.telefone)}</a></div>`
     ).join("");
+  }
+
+  // ---------- Sugestões da família (restaurantes e lojas) ----------
+  // Guardadas num serviço gratuito (restful-api.dev). Cada celular mantém uma cópia e repõe
+  // no servidor o que estiver faltando, então nada se perde se o serviço apagar algo.
+  const SUG_API = V.sugestoes && V.sugestoes.api;
+  let sugItens = store.get("sugestoes-copia", []);
+  let sugRemovidos = store.get("sugestoes-removidas", []); // apagadas pela organizadora: nunca voltam
+  let sugFiltro = { cidade: "todas", tipo: "todos" };
+  let sugStatus = "carregando"; // carregando | ok | indisponivel
+  const CIDADES_SUG = ["Nova York", "Miami", "Orlando"];
+  const nomeCidade = (c) => (lang === "en" && c === "Nova York" ? "New York" : c);
+  function uneSug(a, b) {
+    const m = new Map();
+    [...a, ...b].forEach((i) => { if (i && i.id && !m.has(i.id) && !sugRemovidos.includes(i.id)) m.set(i.id, i); });
+    return [...m.values()].sort((x, y) => (y.em || 0) - (x.em || 0));
+  }
+  const limpa = (t, n) => String(t ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  async function lerSug() {
+    const r = await fetch(SUG_API, { cache: "no-store" });
+    if (!r.ok) throw new Error("http " + r.status);
+    const j = await r.json();
+    const rem = (j && j.data && Array.isArray(j.data.removidos)) ? j.data.removidos.map((x) => limpa(x, 40)) : [];
+    sugRemovidos = [...new Set([...sugRemovidos, ...rem])]; store.set("sugestoes-removidas", sugRemovidos);
+    const itens = (j && j.data && Array.isArray(j.data.itens)) ? j.data.itens : [];
+    return itens.filter((i) => i && typeof i === "object").map((i) => ({
+      id: limpa(i.id, 40), tipo: i.tipo === "loja" ? "loja" : "restaurante", cidade: CIDADES_SUG.includes(i.cidade) ? i.cidade : "Orlando",
+      nome: limpa(i.nome, 80), obs: limpa(i.obs, 280), quem: limpa(i.quem, 40), em: Number(i.em) || 0,
+    })).filter((i) => i.id && i.nome);
+  }
+  async function gravarSug(itens) {
+    const r = await fetch(SUG_API, { method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "family-vacation-eua-sugestoes", data: { versao: 1, itens, removidos: sugRemovidos } }) });
+    if (!r.ok) throw new Error("http " + r.status);
+  }
+  async function carregaSug() {
+    if (!SUG_API) return;
+    try {
+      const remoto = await lerSug();
+      sugItens = sugItens.filter((i) => !sugRemovidos.includes(i.id));
+      const unido = uneSug(remoto, sugItens);
+      // Se este celular tem sugestões que sumiram do servidor, devolve para lá
+      if (unido.length > remoto.length) gravarSug(unido).catch(() => {});
+      sugItens = unido; store.set("sugestoes-copia", sugItens); sugStatus = "ok";
+    } catch { sugStatus = sugItens.length ? "ok" : "indisponivel"; }
+    renderSug();
+  }
+  function renderSug() {
+    const filtros = [["cidade", "todas", L().todos], ...CIDADES_SUG.map((c) => ["cidade", c, nomeCidade(c)]),
+      ["tipo", "restaurante", L().restaurante], ["tipo", "loja", L().loja]];
+    $("sugFiltros").innerHTML = filtros.map(([k, v, t]) => {
+      const ativo = k === "cidade" ? sugFiltro.cidade === v : sugFiltro.tipo === v;
+      return `<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ativo}">${esc(t)}</button>`;
+    }).join("");
+    $("sugTipo").options[0].textContent = L().restaurante; $("sugTipo").options[1].textContent = L().loja;
+    [...$("sugCidade").options].forEach((o) => { o.textContent = nomeCidade(o.value); });
+    if (!SUG_API) return;
+    if (sugStatus === "carregando" && !sugItens.length) { $("sugLista").innerHTML = `<div class="sug-vazio">${esc(L().sugCarregando)}</div>`; return; }
+    if (sugStatus === "indisponivel") { $("sugLista").innerHTML = `<div class="sug-vazio">${esc(L().sugSoGithub)}</div>`; $("sugAbrir").hidden = true; return; }
+    $("sugAbrir").hidden = false;
+    const lista = sugItens.filter((i) => (sugFiltro.cidade === "todas" || i.cidade === sugFiltro.cidade) && (sugFiltro.tipo === "todos" || i.tipo === sugFiltro.tipo));
+    $("sugLista").innerHTML = lista.length ? lista.map((i) => `<article class="sug">
+        <div class="tipo"><span>${esc(i.tipo === "loja" ? L().loja : L().restaurante)}</span><span>${esc(nomeCidade(i.cidade))}</span></div>
+        <h3>${esc(i.nome)}</h3>
+        ${i.obs ? `<p>${esc(i.obs)}</p>` : ""}
+        ${i.quem ? `<div class="quem">${esc(L().sugPor)} ${esc(i.quem)}</div>` : ""}
+        <a href="${mapa(i.nome + ", " + i.cidade + (i.cidade === "Nova York" ? ", NY" : ", FL"))}" target="_blank" rel="noopener">${esc(L().sugMapa)}</a>
+      </article>`).join("") : `<div class="sug-vazio">${esc(L().sugVazio)}</div>`;
+  }
+  $("sugFiltros").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.k, v = b.dataset.v;
+    if (k === "cidade") sugFiltro.cidade = v; else sugFiltro.tipo = sugFiltro.tipo === v ? "todos" : v;
+    renderSug();
+  });
+  $("sugAbrir").addEventListener("click", () => { $("sugForm").hidden = false; $("sugAbrir").hidden = true; $("sugQuem").value = $("sugQuem").value || store.get("checklist-nome", ""); $("sugNome").focus(); });
+  $("sugCancelar").addEventListener("click", () => { $("sugForm").hidden = true; $("sugAbrir").hidden = false; $("sugMsg").textContent = ""; });
+  $("sugForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nome = limpa($("sugNome").value, 80); if (!nome) return;
+    const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), tipo: $("sugTipo").value, cidade: $("sugCidade").value,
+      nome, obs: limpa($("sugObs").value, 280), quem: limpa($("sugQuem").value, 40), em: Date.now() };
+    $("sugEnviar").disabled = true; $("sugMsg").textContent = L().sugEnviando;
+    try {
+      const remoto = await lerSug().catch(() => []);          // pega a versão mais nova antes de gravar
+      const tudo = uneSug([novo], uneSug(remoto, sugItens));
+      await gravarSug(tudo);
+      sugItens = tudo; store.set("sugestoes-copia", sugItens); sugStatus = "ok";
+      $("sugForm").reset(); $("sugForm").hidden = true; $("sugAbrir").hidden = false;
+      sugFiltro = { cidade: novo.cidade, tipo: "todos" }; renderSug();
+      $("sugMsg").textContent = "";
+      alertaSug(L().sugOk);
+    } catch { $("sugMsg").textContent = L().sugErro; }
+    $("sugEnviar").disabled = false;
+  });
+  function alertaSug(t) {
+    const el = document.createElement("div"); el.className = "sug-vazio"; el.textContent = t; el.style.marginBottom = "12px";
+    $("sugLista").before(el); setTimeout(() => el.remove(), 4000);
   }
 
   // ---------- Checklist ----------
@@ -1202,6 +1376,7 @@
   })();
 
   renderTudo();
+  carregaSug();
 
   // ---------- Funcionar sem internet (só no link do GitHub; no link do Claude não é permitido) ----------
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
