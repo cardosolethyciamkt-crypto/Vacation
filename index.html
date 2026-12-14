@@ -379,6 +379,7 @@
   .sug .tipo span { font: 600 .68rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); }
   .sug h3 { font-family: var(--f-display); font-size: 1.45rem; line-height: 1.1; overflow-wrap: anywhere; }
   .sug p { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .sug .end { font: 400 .85rem/1.5 var(--f-mono); color: var(--muted); }
   .sug .quem { font-size: .8rem; color: var(--muted); }
   .sug a { font-size: .85rem; }
   .sug-vazio { color: var(--muted); padding: 22px; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
@@ -558,7 +559,7 @@
           <select id="sugCidade"><option>Nova York</option><option>Miami</option><option>Orlando</option></select></label>
       </div>
       <label for="sugNome"><span class="eyebrow" data-i18n="sugNome"></span><input id="sugNome" maxlength="80" required></label>
-      <label for="sugObs"><span class="eyebrow" data-i18n="sugObs"></span><textarea id="sugObs" maxlength="280"></textarea></label>
+      <label for="sugEnd"><span class="eyebrow" data-i18n="sugEnd"></span><input id="sugEnd" maxlength="160" autocomplete="street-address" data-i18n-ph="sugEndEx"></label>
       <label for="sugQuem"><span class="eyebrow" data-i18n="sugQuem"></span><input id="sugQuem" maxlength="40" autocomplete="given-name"></label>
       <div class="acoes">
         <button type="submit" class="btn" id="sugEnviar" data-i18n="sugEnviar"></button>
@@ -631,7 +632,7 @@
       eChecklist: "Antes de fechar a mala", tChecklist: "Checklist",
       navSugestoes: "Sugestões", eSugestoes: "Dicas da família", tSugestoes: "Restaurantes e lojas",
       pSugestoes: "Qualquer pessoa pode sugerir um lugar. A sugestão aparece aqui para todo mundo.",
-      sugAbrir: "Sugerir um lugar", sugTipo: "Tipo", sugCidade: "Cidade", sugNome: "Nome do lugar", sugObs: "Por que vale a pena? (opcional)",
+      sugAbrir: "Sugerir um lugar", sugTipo: "Tipo", sugCidade: "Cidade", sugNome: "Nome do lugar", sugEnd: "Endereço (opcional)", sugEndEx: "Ex.: 8200 Vineland Ave, Orlando",
       sugQuem: "Seu nome (opcional)", sugEnviar: "Enviar sugestão", restaurante: "Restaurante", loja: "Loja", todos: "Todos",
       sugEnviando: "Enviando...", sugOk: "Sugestão enviada. Obrigado!", sugErro: "Não deu para enviar agora. Confira a internet e tente de novo.",
       sugVazio: "Ainda não há sugestões aqui. Seja o primeiro!", sugPor: "Sugerido por", sugMapa: "Ver no mapa ↗",
@@ -670,7 +671,7 @@
       eChecklist: "Before you zip the bag", tChecklist: "Checklist",
       navSugestoes: "Tips", eSugestoes: "Family tips", tSugestoes: "Restaurants & shops",
       pSugestoes: "Anyone can suggest a place. It shows up here for everyone.",
-      sugAbrir: "Suggest a place", sugTipo: "Type", sugCidade: "City", sugNome: "Place name", sugObs: "Why is it worth it? (optional)",
+      sugAbrir: "Suggest a place", sugTipo: "Type", sugCidade: "City", sugNome: "Place name", sugEnd: "Address (optional)", sugEndEx: "E.g. 8200 Vineland Ave, Orlando",
       sugQuem: "Your name (optional)", sugEnviar: "Send suggestion", restaurante: "Restaurant", loja: "Shop", todos: "All",
       sugEnviando: "Sending...", sugOk: "Suggestion sent. Thanks!", sugErro: "Couldn't send right now. Check your connection and try again.",
       sugVazio: "No suggestions here yet. Be the first!", sugPor: "Suggested by", sugMapa: "Open in Maps ↗",
@@ -874,6 +875,7 @@
     document.title = tx(V.titulo);
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = L()[el.dataset.i18n]; });
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", L()[el.dataset.i18nAria]));
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = L()[el.dataset.i18nPh]; });
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
     $("pessoa").placeholder = L().seuNome;
     $("marca").innerHTML = L().marca;
@@ -1038,7 +1040,7 @@
     const itens = (j && j.data && Array.isArray(j.data.itens)) ? j.data.itens : [];
     return itens.filter((i) => i && typeof i === "object").map((i) => ({
       id: limpa(i.id, 40), tipo: i.tipo === "loja" ? "loja" : "restaurante", cidade: CIDADES_SUG.includes(i.cidade) ? i.cidade : "Orlando",
-      nome: limpa(i.nome, 80), obs: limpa(i.obs, 280), quem: limpa(i.quem, 40), em: Number(i.em) || 0,
+      nome: limpa(i.nome, 80), endereco: limpa(i.endereco, 160), obs: limpa(i.obs, 280), quem: limpa(i.quem, 40), em: Number(i.em) || 0,
     })).filter((i) => i.id && i.nome);
   }
   async function gravarSug(itens) {
@@ -1075,9 +1077,10 @@
     $("sugLista").innerHTML = lista.length ? lista.map((i) => `<article class="sug">
         <div class="tipo"><span>${esc(i.tipo === "loja" ? L().loja : L().restaurante)}</span><span>${esc(nomeCidade(i.cidade))}</span></div>
         <h3>${esc(i.nome)}</h3>
+        ${i.endereco ? `<p class="end">${esc(i.endereco)}</p>` : ""}
         ${i.obs ? `<p>${esc(i.obs)}</p>` : ""}
         ${i.quem ? `<div class="quem">${esc(L().sugPor)} ${esc(i.quem)}</div>` : ""}
-        <a href="${mapa(i.nome + ", " + i.cidade + (i.cidade === "Nova York" ? ", NY" : ", FL"))}" target="_blank" rel="noopener">${esc(L().sugMapa)}</a>
+        <a href="${mapa(i.nome + ", " + (i.endereco || i.cidade + (i.cidade === "Nova York" ? ", NY" : ", FL")))}" target="_blank" rel="noopener">${esc(L().sugMapa)}</a>
       </article>`).join("") : `<div class="sug-vazio">${esc(L().sugVazio)}</div>`;
   }
   $("sugFiltros").addEventListener("click", (e) => {
@@ -1092,7 +1095,7 @@
     e.preventDefault();
     const nome = limpa($("sugNome").value, 80); if (!nome) return;
     const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), tipo: $("sugTipo").value, cidade: $("sugCidade").value,
-      nome, obs: limpa($("sugObs").value, 280), quem: limpa($("sugQuem").value, 40), em: Date.now() };
+      nome, endereco: limpa($("sugEnd").value, 160), quem: limpa($("sugQuem").value, 40), em: Date.now() };
     $("sugEnviar").disabled = true; $("sugMsg").textContent = L().sugEnviando;
     try {
       const remoto = await lerSug().catch(() => []);          // pega a versão mais nova antes de gravar
