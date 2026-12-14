@@ -155,6 +155,34 @@
   }
   .postal .clima .dias-clima b { font-size: .85rem; }
 
+  /* Cotação do dólar (Wise) */
+  .dolar {
+    margin-top: 32px; display: grid; gap: 14px 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    padding: 18px 20px; border-radius: 16px; border: 1px solid var(--night-line); background: rgba(255,255,255,.04);
+  }
+  .dolar .eyebrow { color: var(--night-muted); }
+  .dolar .valor { font: 700 clamp(1.9rem, 6vw, 2.4rem)/1.05 var(--f-mono); color: var(--night-ink); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .dolar .valor small { font-size: .45em; font-weight: 500; color: var(--night-muted); }
+  .dolar .var { font: 500 .8rem/1.5 var(--f-mono); color: var(--night-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .dolar .var b { color: var(--night-ink); font-weight: 600; }
+  .dolar .graf { position: relative; min-width: 0; }
+  .dolar svg { display: block; width: 100%; height: 72px; overflow: visible; touch-action: none; }
+  .dolar .faixa { display: flex; justify-content: space-between; font: 500 .7rem/1.4 var(--f-mono); color: var(--night-muted); margin-top: 6px; }
+  .dolar .dica-graf {
+    position: absolute; top: 78px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+    font: 500 .72rem/1.3 var(--f-mono); color: var(--night); background: var(--night-ink); padding: 5px 8px; border-radius: 8px;
+  }
+  .dolar .rodape-dolar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; border-top: 1px solid var(--night-line); padding-top: 12px; }
+  .conversor { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 500 .85rem/1.2 var(--f-mono); color: var(--night-ink); }
+  .conversor input {
+    width: 96px; font: 600 .9rem/1 var(--f-mono); color: var(--night-ink); background: rgba(255,255,255,.06);
+    border: 1px solid var(--night-line); border-radius: 8px; padding: 8px 10px; font-variant-numeric: tabular-nums;
+  }
+  .conversor output { font-weight: 700; color: var(--night-gold); font-variant-numeric: tabular-nums; }
+  .dolar .fonte { font-size: .75rem; color: var(--night-muted); }
+  .dolar .fonte a { color: var(--night-ink); }
+  @media (max-width: 640px) { .dolar { grid-template-columns: minmax(0, 1fr); } }
+
   .rota {
     margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--night-line);
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px;
@@ -470,6 +498,23 @@
       <div class="partida-txt" id="sub"></div>
     </div>
 
+    <div class="dolar" id="dolar" hidden>
+      <div>
+        <span class="eyebrow" data-i18n="dolarTitulo"></span>
+        <div class="valor" id="dolarValor"></div>
+        <div class="var" id="dolarVar"></div>
+      </div>
+      <div class="graf">
+        <svg id="dolarGraf" viewBox="0 0 300 72" preserveAspectRatio="none" role="img"></svg>
+        <div class="dica-graf" id="dolarDica" hidden></div>
+        <div class="faixa"><span id="dolarIni"></span><span id="dolarFim"></span></div>
+      </div>
+      <div class="rodape-dolar">
+        <label class="conversor" for="dolarUsd">US$ <input id="dolarUsd" type="number" inputmode="decimal" min="0" step="1" value="100"> = <output id="dolarBrl"></output></label>
+        <span class="fonte" id="dolarFonte"></span>
+      </div>
+    </div>
+
     <div class="rota" id="rota"></div>
   </div>
 </header>
@@ -603,8 +648,8 @@
 
 <footer class="wrap"><p data-i18n="rodape"></p><p class="dica-app" data-i18n="dicaApp"></p><div class="creditos" id="creditos"></div></footer>
 
-<script src="viagem.js?v=202612141738"></script>
-<script src="memorias.js?v=202612141738"></script>
+<script src="viagem.js?v=202612141814"></script>
+<script src="memorias.js?v=202612141814"></script>
 <script>
   const V = VIAGEM;
   const $ = (id) => document.getElementById(id);
@@ -630,6 +675,9 @@
       eRoteiro: "Dia a dia", tRoteiro: "Roteiro", deCasa: "Carro desde a casa:",
       notaCarro: "Tempos de carro saindo da casa em Kissimmee, sem trânsito. Nos feriados, conte com até o dobro.",
       eChecklist: "Antes de fechar a mala", tChecklist: "Checklist",
+      dolarTitulo: "Dólar hoje", dolar24h: "no último dia", dolar30d: "em 30 dias", dolarAtualizado: "Atualizado",
+      dolarFonteWise: "Wise", dolarFonteBce: "Referência do Banco Central Europeu",
+      dolarNota: "Câmbio comercial, sem IOF e tarifas. Gráfico: referência diária do Banco Central Europeu.", dolarVerWise: "Ver na Wise ↗", dolarGrafico: "Dólar nos últimos 30 dias",
       navSugestoes: "Sugestões", eSugestoes: "Dicas da família", tSugestoes: "Restaurantes e lojas",
       pSugestoes: "Qualquer pessoa pode sugerir um lugar. A sugestão aparece aqui para todo mundo.",
       sugAbrir: "Sugerir um lugar", sugTipo: "Tipo", sugCidade: "Cidade", sugNome: "Nome do lugar", sugEnd: "Endereço (opcional)", sugEndEx: "Ex.: 8200 Vineland Ave, Orlando",
@@ -669,6 +717,9 @@
       eRoteiro: "Day by day", tRoteiro: "Itinerary", deCasa: "Drive from the house:",
       notaCarro: "Drive times from the Kissimmee house, without traffic. Around the holidays, allow up to twice as long.",
       eChecklist: "Before you zip the bag", tChecklist: "Checklist",
+      dolarTitulo: "US dollar today", dolar24h: "last day", dolar30d: "in 30 days", dolarAtualizado: "Updated",
+      dolarFonteWise: "Wise", dolarFonteBce: "European Central Bank reference",
+      dolarNota: "Mid-market rate, before taxes and fees. Chart: European Central Bank daily reference.", dolarVerWise: "View on Wise ↗", dolarGrafico: "US dollar over the last 30 days",
       navSugestoes: "Tips", eSugestoes: "Family tips", tSugestoes: "Restaurants & shops",
       pSugestoes: "Anyone can suggest a place. It shows up here for everyone.",
       sugAbrir: "Suggest a place", sugTipo: "Type", sugCidade: "City", sugNome: "Place name", sugEnd: "Address (optional)", sugEndEx: "E.g. 8200 Vineland Ave, Orlando",
@@ -1002,6 +1053,7 @@
     renderChecklist();
     renderLimpar(false);
     renderSug();
+    renderCot();
     renderMemorias();
 
     // Créditos das fotos (exigidos pelas licenças Creative Commons)
@@ -1014,6 +1066,99 @@
       `<div class="contato"><span>${esc(tx(c.nome))}</span><a href="${tel(c.telefone)}">${esc(c.telefone)}</a></div>`
     ).join("");
   }
+
+  // ---------- Cotação do dólar ----------
+  // Base confiável: referência diária do Banco Central Europeu (api.frankfurter.dev, gráfico e variação).
+  // Valor em destaque: a cotação da Wise naquele momento, buscada pelo allorigins.win (a Wise não
+  // libera acesso direto para outros sites); se não responder em 8 s, fica a referência do BCE.
+  // Sem internet, usa a última cotação guardada no celular ou o cotacao.json do próprio site.
+  const viaProxy = (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u);
+  let cot = store.get("cotacao", null);
+  const brl = (v, casas = 2) => v.toLocaleString(locale(), { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  const pct = (a, b) => ((a - b) / b) * 100;
+  function validaCot(j) {
+    if (!j || !j.atual || !(Number(j.atual.valor) > 0) || !Array.isArray(j.historico)) return null;
+    const h = j.historico.map((p) => [Number(p[0]), Number(p[1])]).filter((p) => p[0] > 0 && p[1] > 0).sort((x, y) => x[0] - y[0]);
+    return h.length >= 2 ? { valor: Number(j.atual.valor), hora: Number(j.atual.hora), fonte: j.atual.fonte === "bce" ? "bce" : "wise",
+      historico: h, atualizado: Number(j.atualizado) || Number(j.atual.hora) } : null;
+  }
+  const pegaJson = (u, ms = 10000) => {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+    return fetch(u, { cache: "no-store", signal: ctl.signal }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("http " + r.status)))).finally(() => clearTimeout(t));
+  };
+  async function historicoBce() {
+    const ini = new Date(Date.now() - 35 * 86400000).toISOString().slice(0, 10);
+    const j = await pegaJson(`https://api.frankfurter.dev/v1/${ini}..?base=USD&symbols=BRL`);
+    const h = Object.keys(j.rates || {}).sort().map((d) => [Date.parse(d + "T12:00:00Z"), Number(j.rates[d].BRL)]);
+    if (h.length < 2) throw new Error("sem histórico");
+    return h;
+  }
+  async function wiseAgora() {
+    const j = await pegaJson(viaProxy("https://wise.com/rates/live?source=USD&target=BRL"), 8000);
+    if (!(Number(j.value) > 0)) throw new Error("sem valor");
+    return { valor: Number(j.value), hora: Number(j.time) || Date.now() };
+  }
+  async function carregaCot() {
+    // Mostra logo a última cotação conhecida e atualiza quando as novas chegarem
+    if (!cot) { try { cot = validaCot(await pegaJson("cotacao.json")); } catch {} renderCot(); }
+    const [h, w] = await Promise.allSettled([historicoBce(), wiseAgora()]);
+    const hist = h.status === "fulfilled" ? h.value : cot && cot.historico;
+    if (!hist) return renderCot();
+    const atual = w.status === "fulfilled" ? { ...w.value, fonte: "wise" }
+      : (h.status === "fulfilled" ? { valor: hist[hist.length - 1][1], hora: Date.now(), fonte: "bce" } : null);
+    if (atual) { cot = validaCot({ atual, historico: hist, atualizado: Date.now() }) || cot; store.set("cotacao", cot); }
+    renderCot();
+  }
+  function renderCot() {
+    if (!cot) { $("dolar").hidden = true; return; }
+    $("dolar").hidden = false;
+    const h = cot.historico, ult = cot.valor;
+    // Variação calculada só com a referência diária (mesma fonte): último dia contra o anterior e contra 30 dias
+    const v24 = pct(h[h.length - 1][1], h[h.length - 2][1]), v30 = pct(h[h.length - 1][1], h[0][1]);
+    const seta = (v) => (v > 0.005 ? "▲" : v < -0.005 ? "▼" : "•");
+    const fmtPct = (v) => `${seta(v)} ${brl(Math.abs(v), 2)}%`;
+    $("dolarValor").innerHTML = `R$ ${esc(brl(ult))} <small>${esc(brl(ult, 4))}</small>`;
+    const quando = new Date(cot.hora).toLocaleString(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    $("dolarVar").innerHTML = `${esc(cot.fonte === "wise" ? L().dolarFonteWise + " · " + quando : L().dolarFonteBce)}<br><b>${esc(fmtPct(v24))}</b> ${esc(L().dolar24h)} · <b>${esc(fmtPct(v30))}</b> ${esc(L().dolar30d)}`;
+    // Mini gráfico (uma série, escala única)
+    const W = 300, H = 72, P = 6;
+    const vals = h.map((p) => p[1]), min = Math.min(...vals), max = Math.max(...vals);
+    const x = (i) => P + (i / (h.length - 1)) * (W - 2 * P);
+    const y = (v) => H - P - ((v - min) / ((max - min) || 1)) * (H - 2 * P);
+    const linha = h.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
+    $("dolarGraf").setAttribute("aria-label", `${L().dolarGrafico}: ${brl(min)} – ${brl(max)}`);
+    $("dolarGraf").innerHTML = `
+      <path d="${linha}L${x(h.length - 1).toFixed(1)},${H}L${x(0).toFixed(1)},${H}Z" fill="rgba(224,189,118,.12)"/>
+      <path d="${linha}" fill="none" stroke="#e0bd76" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <line id="dolarCruz" x1="0" x2="0" y1="0" y2="${H}" stroke="rgba(238,242,248,.35)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>`;
+    const fmtD = (t) => new Date(t).toLocaleDateString(locale(), { day: "2-digit", month: "short" }).replace(".", "").replace(" de ", " ");
+    $("dolarIni").textContent = `${fmtD(h[0][0])} · R$ ${brl(h[0][1])}`;
+    $("dolarFim").textContent = `${L().dolarAtualizado} ${new Date(cot.atualizado).toLocaleString(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`;
+    $("dolarFonte").innerHTML = `${esc(L().dolarNota)} <a href="https://wise.com/br/currency-converter/usd-to-brl-rate" target="_blank" rel="noopener">${esc(L().dolarVerWise)}</a>`;
+    converteCot();
+  }
+  function converteCot() {
+    if (!cot) return;
+    const usd = Math.max(0, Number(String($("dolarUsd").value).replace(",", ".")) || 0);
+    $("dolarBrl").textContent = `R$ ${brl(usd * cot.valor)}`;
+  }
+  $("dolarUsd").addEventListener("input", converteCot);
+  // Passar o dedo ou o mouse no gráfico mostra o valor de cada dia
+  (function dicaCot() {
+    const svg = $("dolarGraf"), dica = $("dolarDica");
+    function mostra(ev) {
+      if (!cot) return;
+      const r = svg.getBoundingClientRect(), h = cot.historico;
+      const px = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1);
+      const i = Math.round(px * (h.length - 1)), xr = (6 + (i / (h.length - 1)) * 288) / 300;
+      const cruz = $("dolarCruz"); cruz.setAttribute("x1", xr * 300); cruz.setAttribute("x2", xr * 300); cruz.setAttribute("visibility", "visible");
+      dica.hidden = false; dica.style.left = Math.min(Math.max(xr * 100, 22), 78) + "%";
+      dica.textContent = `${new Date(h[i][0]).toLocaleDateString(locale(), { day: "2-digit", month: "short" }).replace(".", "").replace(" de ", " ")} · R$ ${brl(h[i][1], 4)}`;
+    }
+    const esconde = () => { dica.hidden = true; const c = $("dolarCruz"); if (c) c.setAttribute("visibility", "hidden"); };
+    svg.addEventListener("pointermove", mostra); svg.addEventListener("pointerdown", mostra);
+    svg.addEventListener("pointerleave", esconde); svg.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") setTimeout(esconde, 1500); });
+  })();
 
   // ---------- Sugestões da família (restaurantes e lojas) ----------
   // Guardadas num serviço gratuito (restful-api.dev). Cada celular mantém uma cópia e repõe
@@ -1380,6 +1525,8 @@
 
   renderTudo();
   carregaSug();
+  carregaCot();
+  setInterval(carregaCot, 30 * 60000); // confere a cotação de novo a cada 30 min
 
   // ---------- Funcionar sem internet (só no link do GitHub; no link do Claude não é permitido) ----------
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
