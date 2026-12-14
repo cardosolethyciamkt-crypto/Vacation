@@ -49,7 +49,7 @@ No topo do site há o botão **🇧🇷 PT / 🇺🇸 EN**. O site lembra a lín
 ## Sugestões da família (restaurantes e lojas)
 
 - Qualquer pessoa com o link do GitHub pode sugerir um lugar; aparece para todos em segundos.
-- Ficam guardadas num serviço gratuito (restful-api.dev), no endereço que está em `sugestoes.api` no `viagem.js`.
+- Ficam guardadas no textdb.dev (endereço em `sugestoes.api` no `viagem.js`), com cópia no restful-api.dev (`sugestoes.reserva`).
 - Cada celular guarda uma cópia e devolve ao serviço o que sumir. Para apagar uma sugestão de vez, peça ao Claude:
   ela entra na lista `removidos` e não volta mais.
 - No link do Claude essa seção não funciona (ele não deixa o site acessar outros serviços).

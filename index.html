@@ -648,8 +648,8 @@
 
 <footer class="wrap"><p data-i18n="rodape"></p><p class="dica-app" data-i18n="dicaApp"></p><div class="creditos" id="creditos"></div></footer>
 
-<script src="viagem.js?v=202612141814"></script>
-<script src="memorias.js?v=202612141814"></script>
+<script src="viagem.js?v=202612142019"></script>
+<script src="memorias.js?v=202612142019"></script>
 <script>
   const V = VIAGEM;
   const $ = (id) => document.getElementById(id);
@@ -1161,9 +1161,10 @@
   })();
 
   // ---------- Sugestões da família (restaurantes e lojas) ----------
-  // Guardadas num serviço gratuito (restful-api.dev). Cada celular mantém uma cópia e repõe
-  // no servidor o que estiver faltando, então nada se perde se o serviço apagar algo.
+  // Guardadas no textdb.dev (sem cadastro e sem limite diário) e copiadas no restful-api.dev.
+  // Cada celular mantém uma cópia e repõe no servidor o que estiver faltando.
   const SUG_API = V.sugestoes && V.sugestoes.api;
+  const SUG_RESERVA = V.sugestoes && V.sugestoes.reserva;
   let sugItens = store.get("sugestoes-copia", []);
   let sugRemovidos = store.get("sugestoes-removidas", []); // apagadas pela organizadora: nunca voltam
   let sugFiltro = { cidade: "todas", tipo: "todos" };
@@ -1176,10 +1177,18 @@
     return [...m.values()].sort((x, y) => (y.em || 0) - (x.em || 0));
   }
   const limpa = (t, n) => String(t ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
-  async function lerSug() {
-    const r = await fetch(SUG_API, { cache: "no-store" });
+  async function lerUm(url) {
+    const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) throw new Error("http " + r.status);
-    const j = await r.json();
+    const t = await r.text();
+    const j = t.trim() ? JSON.parse(t) : {};
+    return j && j.data && !Array.isArray(j.itens) ? j.data : j; // restful-api guarda dentro de "data"
+  }
+  async function lerSug() {
+    let j;
+    try { j = await lerUm(SUG_API); }
+    catch (e) { if (!SUG_RESERVA) throw e; j = await lerUm(SUG_RESERVA); }
+    j = { data: j };
     const rem = (j && j.data && Array.isArray(j.data.removidos)) ? j.data.removidos.map((x) => limpa(x, 40)) : [];
     sugRemovidos = [...new Set([...sugRemovidos, ...rem])]; store.set("sugestoes-removidas", sugRemovidos);
     const itens = (j && j.data && Array.isArray(j.data.itens)) ? j.data.itens : [];
@@ -1189,9 +1198,13 @@
     })).filter((i) => i.id && i.nome);
   }
   async function gravarSug(itens) {
-    const r = await fetch(SUG_API, { method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "family-vacation-eua-sugestoes", data: { versao: 1, itens, removidos: sugRemovidos } }) });
+    const dados = { versao: 1, itens, removidos: sugRemovidos };
+    // textdb.dev: corpo "text/plain" exato (com "charset" ele recusa); acentos viram \uXXXX
+    const texto = JSON.stringify(dados).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    const r = await fetch(SUG_API, { method: "POST", body: new Blob([texto], { type: "text/plain" }) });
     if (!r.ok) throw new Error("http " + r.status);
+    if (SUG_RESERVA) fetch(SUG_RESERVA, { method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "family-vacation-eua-sugestoes", data: dados }) }).catch(() => {}); // cópia; se falhar, tudo bem
   }
   async function carregaSug() {
     if (!SUG_API) return;

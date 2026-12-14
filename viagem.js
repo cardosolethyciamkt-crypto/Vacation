@@ -511,8 +511,11 @@ const VIAGEM = {
   // ---------------- Contatos importantes ----------------
   // ---------------- Sugestões da família ----------------
   // Restaurantes e lojas que qualquer pessoa pode sugerir pelo site (link do GitHub).
-  // As sugestões ficam guardadas neste endereço:
-  sugestoes: { api: "https://api.restful-api.dev/objects/ff808181a2289a8e01a275a179e1676c" },
+  // As sugestões ficam guardadas no textdb.dev (principal) e, como cópia, no restful-api.dev:
+  sugestoes: {
+    api: "https://textdb.dev/api/data/db48ecf6-d179-46e4-906f-981912cde001",
+    reserva: "https://api.restful-api.dev/objects/ff808181a2289a8e01a275a179e1676c",
+  },
 
   contatos: [
     { nome: { pt: "Emergência nos EUA (polícia, bombeiros, ambulância)", en: "US emergency (police, fire, ambulance)" }, telefone: "911" },
