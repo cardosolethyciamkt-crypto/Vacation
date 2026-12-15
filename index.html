@@ -410,6 +410,18 @@
   .sug .end { font: 400 .85rem/1.5 var(--f-mono); color: var(--muted); }
   .sug .quem { font-size: .8rem; color: var(--muted); }
   .sug a { font-size: .85rem; }
+  .sug-acoes { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sug-rem { background: none; border: 0; padding: 4px 6px; cursor: pointer; font: 500 .78rem/1 var(--f-body); color: var(--muted); border-radius: 6px; }
+  .sug-rem:hover { color: var(--ink); }
+  .sug-rem.confirmar { color: var(--surface); background: #b4432f; }
+  .coments { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+  .coment { background: var(--paper); border-radius: 10px; padding: 8px 10px; display: grid; gap: 4px; }
+  .coment p { font-size: .88rem; }
+  .coment-rodape { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .75rem; color: var(--muted); }
+  .coment-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) auto; gap: 6px; }
+  .coment-form input { font: 500 .85rem/1.2 var(--f-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+  .coment-form .btn { padding: 8px 12px; font-size: .8rem; }
+  @media (max-width: 420px) { .coment-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .coment-form input[name=texto] { grid-column: 1 / -1; } }
   .sug-vazio { color: var(--muted); padding: 22px; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
 
   /* Checklist */
@@ -648,8 +660,8 @@
 
 <footer class="wrap"><p data-i18n="rodape"></p><p class="dica-app" data-i18n="dicaApp"></p><div class="creditos" id="creditos"></div></footer>
 
-<script src="viagem.js?v=202612142019"></script>
-<script src="memorias.js?v=202612142019"></script>
+<script src="viagem.js?v=202612151754"></script>
+<script src="memorias.js?v=202612151754"></script>
 <script>
   const V = VIAGEM;
   const $ = (id) => document.getElementById(id);
@@ -686,6 +698,8 @@
       sugVazio: "Ainda não há sugestões aqui. Seja o primeiro!", sugPor: "Sugerido por", sugMapa: "Ver no mapa ↗",
       sugSoGithub: "As sugestões funcionam no link do site no GitHub: tinyurl.com/familyvacation-eua",
       sugCarregando: "Carregando sugestões...",
+      sugRemover: "Remover", sugRemoverComent: "Remover comentário", sugConfirmar: "Toque de novo para remover",
+      sugRemovida: "Sugestão removida.", sugComentar: "Comentar", sugComentarPh: "Escreva um comentário", sugSeuNome: "Seu nome", sugAnonimo: "Alguém",
       eContatos: "Para guardar", tContatos: "Contatos importantes",
       horaLocal: "Horários no fuso local de cada cidade.",
       deCarro: "De carro", bagagem: "Bagagem", carro: "Estrada", voo: "Voo", vooAConfirmar: "A confirmar", aConfirmar: "a confirmar",
@@ -728,6 +742,8 @@
       sugVazio: "No suggestions here yet. Be the first!", sugPor: "Suggested by", sugMapa: "Open in Maps ↗",
       sugSoGithub: "Suggestions work on the site's GitHub link: tinyurl.com/familyvacation-eua",
       sugCarregando: "Loading suggestions...",
+      sugRemover: "Remove", sugRemoverComent: "Remove comment", sugConfirmar: "Tap again to remove",
+      sugRemovida: "Suggestion removed.", sugComentar: "Comment", sugComentarPh: "Write a comment", sugSeuNome: "Your name", sugAnonimo: "Someone",
       eContatos: "Keep these handy", tContatos: "Important contacts",
       horaLocal: "All times are local to each city.",
       deCarro: "By car", bagagem: "Baggage", carro: "Road", voo: "Flight", vooAConfirmar: "TBD", aConfirmar: "TBD",
@@ -1171,18 +1187,35 @@
   let sugStatus = "carregando"; // carregando | ok | indisponivel
   const CIDADES_SUG = ["Nova York", "Miami", "Orlando"];
   const nomeCidade = (c) => (lang === "en" && c === "Nova York" ? "New York" : c);
+  function uneComent(a = [], b = []) {
+    const m = new Map();
+    [...(a || []), ...(b || [])].forEach((c) => { if (c && c.id && !m.has(c.id) && !sugRemovidos.includes(c.id)) m.set(c.id, c); });
+    return [...m.values()].sort((x, y) => (x.em || 0) - (y.em || 0));
+  }
   function uneSug(a, b) {
     const m = new Map();
-    [...a, ...b].forEach((i) => { if (i && i.id && !m.has(i.id) && !sugRemovidos.includes(i.id)) m.set(i.id, i); });
+    [...a, ...b].forEach((i) => {
+      if (!i || !i.id || sugRemovidos.includes(i.id)) return;
+      const ja = m.get(i.id);
+      m.set(i.id, ja ? { ...ja, comentarios: uneComent(ja.comentarios, i.comentarios) } : { ...i, comentarios: uneComent(i.comentarios) });
+    });
     return [...m.values()].sort((x, y) => (y.em || 0) - (x.em || 0));
   }
+  const contaSug = (l) => l.reduce((n, i) => n + 1 + (i.comentarios || []).length, 0);
   const limpa = (t, n) => String(t ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
-  async function lerUm(url) {
-    const r = await fetch(url, { cache: "no-store" });
-    if (!r.ok) throw new Error("http " + r.status);
-    const t = await r.text();
-    const j = t.trim() ? JSON.parse(t) : {};
-    return j && j.data && !Array.isArray(j.itens) ? j.data : j; // restful-api guarda dentro de "data"
+  async function lerUm(url, tentativas = 3) {
+    for (let n = 1; ; n++) {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) throw new Error("http " + r.status);
+        const t = await r.text();
+        if (!t.trim()) throw new Error("resposta vazia"); // o serviço às vezes devolve vazio logo após uma gravação
+        const j = JSON.parse(t);
+        const d = j && j.data && !Array.isArray(j.itens) ? j.data : j; // restful-api guarda dentro de "data"
+        if (!d || !Array.isArray(d.itens)) throw new Error("formato inesperado");
+        return d;
+      } catch (e) { if (n >= tentativas) throw e; await new Promise((ok) => setTimeout(ok, 1200 * n)); }
+    }
   }
   async function lerSug() {
     let j;
@@ -1195,6 +1228,9 @@
     return itens.filter((i) => i && typeof i === "object").map((i) => ({
       id: limpa(i.id, 40), tipo: i.tipo === "loja" ? "loja" : "restaurante", cidade: CIDADES_SUG.includes(i.cidade) ? i.cidade : "Orlando",
       nome: limpa(i.nome, 80), endereco: limpa(i.endereco, 160), obs: limpa(i.obs, 280), quem: limpa(i.quem, 40), em: Number(i.em) || 0,
+      comentarios: (Array.isArray(i.comentarios) ? i.comentarios : []).filter((c) => c && typeof c === "object")
+        .map((c) => ({ id: limpa(c.id, 40), texto: limpa(c.texto, 280), quem: limpa(c.quem, 40), em: Number(c.em) || 0 }))
+        .filter((c) => c.id && c.texto).slice(-50),
     })).filter((i) => i.id && i.nome);
   }
   async function gravarSug(itens) {
@@ -1206,6 +1242,18 @@
     if (SUG_RESERVA) fetch(SUG_RESERVA, { method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "family-vacation-eua-sugestoes", data: dados }) }).catch(() => {}); // cópia; se falhar, tudo bem
   }
+  // Lê a versão mais nova, aplica a mudança e grava (sugestão nova, comentário ou remoção)
+  async function alteraSug(muda) {
+    const remBackup = [...sugRemovidos];
+    try {
+      const remoto = await lerSug(); // sem ler a lista atual, não grava (evita apagar o que os outros enviaram)
+      let tudo = uneSug(remoto, sugItens);
+      tudo = uneSug(muda(tudo) || tudo, []);
+      await gravarSug(tudo);
+      sugItens = tudo; store.set("sugestoes-copia", sugItens); store.set("sugestoes-removidas", sugRemovidos); sugStatus = "ok";
+    } catch (e) { sugRemovidos = remBackup; throw e; }
+  }
+  const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   async function carregaSug() {
     if (!SUG_API) return;
     try {
@@ -1213,7 +1261,7 @@
       sugItens = sugItens.filter((i) => !sugRemovidos.includes(i.id));
       const unido = uneSug(remoto, sugItens);
       // Se este celular tem sugestões que sumiram do servidor, devolve para lá
-      if (unido.length > remoto.length) gravarSug(unido).catch(() => {});
+      if (contaSug(unido) > contaSug(remoto)) gravarSug(unido).catch(() => {});
       sugItens = unido; store.set("sugestoes-copia", sugItens); sugStatus = "ok";
     } catch { sugStatus = sugItens.length ? "ok" : "indisponivel"; }
     renderSug();
@@ -1238,7 +1286,22 @@
         ${i.endereco ? `<p class="end">${esc(i.endereco)}</p>` : ""}
         ${i.obs ? `<p>${esc(i.obs)}</p>` : ""}
         ${i.quem ? `<div class="quem">${esc(L().sugPor)} ${esc(i.quem)}</div>` : ""}
-        <a href="${mapa(i.nome + ", " + (i.endereco || i.cidade + (i.cidade === "Nova York" ? ", NY" : ", FL")))}" target="_blank" rel="noopener">${esc(L().sugMapa)}</a>
+        <div class="sug-acoes">
+          <a href="${mapa(i.nome + ", " + (i.endereco || i.cidade + (i.cidade === "Nova York" ? ", NY" : ", FL")))}" target="_blank" rel="noopener">${esc(L().sugMapa)}</a>
+          <button type="button" class="sug-rem" data-rem="${esc(i.id)}">${esc(L().sugRemover)}</button>
+        </div>
+        <div class="coments">
+          ${(i.comentarios || []).map((c) => `<div class="coment">
+            <p>${esc(c.texto)}</p>
+            <div class="coment-rodape"><span>${esc(c.quem || L().sugAnonimo)} · ${esc(new Date(c.em).toLocaleDateString(locale(), { day: "2-digit", month: "2-digit" }))}</span>
+              <button type="button" class="sug-rem" data-rem="${esc(c.id)}" data-pai="${esc(i.id)}" aria-label="${esc(L().sugRemoverComent)}">×</button></div>
+          </div>`).join("")}
+          <form class="coment-form" data-id="${esc(i.id)}">
+            <input name="texto" maxlength="280" placeholder="${esc(L().sugComentarPh)}" aria-label="${esc(L().sugComentarPh)}" required>
+            <input name="quem" maxlength="40" placeholder="${esc(L().sugSeuNome)}" aria-label="${esc(L().sugSeuNome)}" value="${esc(store.get("sug-nome", ""))}">
+            <button type="submit" class="btn ghost">${esc(L().sugComentar)}</button>
+          </form>
+        </div>
       </article>`).join("") : `<div class="sug-vazio">${esc(L().sugVazio)}</div>`;
   }
   $("sugFiltros").addEventListener("click", (e) => {
@@ -1252,20 +1315,43 @@
   $("sugForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const nome = limpa($("sugNome").value, 80); if (!nome) return;
-    const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), tipo: $("sugTipo").value, cidade: $("sugCidade").value,
+    const novo = { id: novoId(), tipo: $("sugTipo").value, cidade: $("sugCidade").value,
       nome, endereco: limpa($("sugEnd").value, 160), quem: limpa($("sugQuem").value, 40), em: Date.now() };
     $("sugEnviar").disabled = true; $("sugMsg").textContent = L().sugEnviando;
     try {
-      const remoto = await lerSug().catch(() => []);          // pega a versão mais nova antes de gravar
-      const tudo = uneSug([novo], uneSug(remoto, sugItens));
-      await gravarSug(tudo);
-      sugItens = tudo; store.set("sugestoes-copia", sugItens); sugStatus = "ok";
+      if (novo.quem) store.set("sug-nome", novo.quem);
+      await alteraSug((tudo) => [novo, ...tudo]);
       $("sugForm").reset(); $("sugForm").hidden = true; $("sugAbrir").hidden = false;
       sugFiltro = { cidade: novo.cidade, tipo: "todos" }; renderSug();
       $("sugMsg").textContent = "";
       alertaSug(L().sugOk);
     } catch { $("sugMsg").textContent = L().sugErro; }
     $("sugEnviar").disabled = false;
+  });
+  $("sugLista").addEventListener("submit", async (e) => {
+    const f = e.target.closest(".coment-form"); if (!f) return;
+    e.preventDefault();
+    const texto = limpa(f.elements.texto.value, 280); if (!texto) return;
+    const quem = limpa(f.elements.quem.value, 40); if (quem) store.set("sug-nome", quem);
+    const id = f.dataset.id, botao = f.querySelector("button"); botao.disabled = true;
+    try {
+      await alteraSug((tudo) => tudo.map((i) => i.id === id ? { ...i, comentarios: [...(i.comentarios || []), { id: novoId(), texto, quem, em: Date.now() }] } : i));
+      renderSug();
+    } catch { botao.disabled = false; alertaSug(L().sugErro); }
+  });
+  $("sugLista").addEventListener("click", async (e) => {
+    const b = e.target.closest(".sug-rem"); if (!b) return;
+    if (!b.classList.contains("confirmar")) {          // 1º toque: pede confirmação
+      b.classList.add("confirmar"); b.dataset.txt = b.textContent; b.textContent = L().sugConfirmar;
+      setTimeout(() => { if (b.isConnected && b.classList.contains("confirmar")) { b.classList.remove("confirmar"); b.textContent = b.dataset.txt; } }, 4000);
+      return;
+    }
+    b.disabled = true;                                    // 2º toque: remove
+    const id = b.dataset.rem;
+    try {
+      await alteraSug((tudo) => { sugRemovidos = [...new Set([...sugRemovidos, id])]; return tudo; });
+      renderSug(); if (!b.dataset.pai) alertaSug(L().sugRemovida);
+    } catch { b.disabled = false; alertaSug(L().sugErro); }
   });
   function alertaSug(t) {
     const el = document.createElement("div"); el.className = "sug-vazio"; el.textContent = t; el.style.marginBottom = "12px";

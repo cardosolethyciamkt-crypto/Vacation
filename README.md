@@ -50,8 +50,9 @@ No topo do site há o botão **🇧🇷 PT / 🇺🇸 EN**. O site lembra a lín
 
 - Qualquer pessoa com o link do GitHub pode sugerir um lugar; aparece para todos em segundos.
 - Ficam guardadas no textdb.dev (endereço em `sugestoes.api` no `viagem.js`), com cópia no restful-api.dev (`sugestoes.reserva`).
-- Cada celular guarda uma cópia e devolve ao serviço o que sumir. Para apagar uma sugestão de vez, peça ao Claude:
-  ela entra na lista `removidos` e não volta mais.
+- Cada sugestão aceita comentários. Sugestões e comentários podem ser removidos pelo próprio site
+  (o botão pede um segundo toque para confirmar); o que é removido entra na lista `removidos` e não volta mais.
+- Cada celular guarda uma cópia e devolve ao serviço o que sumir. Se não conseguir ler a lista atual, o site não grava.
 - No link do Claude essa seção não funciona (ele não deixa o site acessar outros serviços).
 
 ## Sobre o checklist
